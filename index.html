@@ -1,283 +1,1184 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Job Assistant</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena Simulation Software - Web Edition</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    /* ============================================
+       Arena Simulation Software - Web UI Clone
+       Tout en un seul fichier
+       ============================================ */
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.n.jsscript>
+    :root {
+      --arena-blue: #1a3a6e;
+      --arena-blue-light: #2a5a9e;
+      --arena-toolbar: #e8eef5;
+      --arena-project-bg: #f0f4f8;
+      --arena-border: #8ba0b8;
+      --arena-border-dark: #5a6f88;
+      --arena-header: #3a5a8a;
+      --arena-grid: #d0d8e0;
+      --win-title: #0a246a;
+    }
 
-<style>
-body{
-font-family:Arial,sans-serif;
-background:#f4f4f4;
-padding:20px;
-}
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-.container{
-max-width:1200px;
-margin:auto;
-background:white;
-padding:20px;
-border-radius:10px;
-box-shadow:0 0 10px rgba(0,0,0,.1);
-}
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #2b2b2b;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-h1{
-text-align:center;
-color:#4B0082;
-}
+    .arena-window {
+      width: 98vw;
+      height: 96vh;
+      background: #c0c0c0;
+      border: 2px solid #404040;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+    }
 
-button{
-background:#4B0082;
-color:white;
-border:none;
-padding:10px 20px;
-cursor:pointer;
-border-radius:5px;
-}
+    /* Title Bar */
+    .title-bar {
+      background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 50%, #0a246a 100%);
+      color: white;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      user-select: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .title-bar-left { display: flex; align-items: center; gap: 8px; }
+    .title-bar-controls { display: flex; gap: 2px; }
+    .win-btn {
+      width: 22px; height: 20px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1);
+      color: white; font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 2px;
+    }
+    .win-btn:hover { background: rgba(255,255,255,0.25); }
+    .win-btn.close:hover { background: #e81123; }
 
-button:hover{
-background:#6A0DAD;
-}
+    /* Menu Bar */
+    .menu-bar {
+      background: #f0f0f0; height: 24px;
+      display: flex; align-items: center;
+      border-bottom: 1px solid #a0a0a0;
+      padding: 0 4px; font-size: 12px;
+    }
+    .menu-item {
+      padding: 3px 10px; cursor: pointer;
+      border-radius: 2px; color: #222;
+    }
+    .menu-item:hover { background: #316ac5; color: white; }
 
-textarea{
-width:100%;
-height:200px;
-margin-top:10px;
-}
+    /* Toolbar */
+    .toolbar {
+      background: linear-gradient(180deg, #f8f8f8 0%, #e0e0e0 100%);
+      height: 36px; display: flex; align-items: center;
+      padding: 0 6px; border-bottom: 1px solid #a0a0a0; gap: 2px;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 1px; }
+    .toolbar-separator {
+      width: 1px; height: 24px; background: #a0a0a0; margin: 0 6px;
+    }
+    .tb-btn {
+      width: 28px; height: 28px; border: 1px solid transparent;
+      background: transparent; border-radius: 3px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #333; font-size: 13px;
+    }
+    .tb-btn:hover { background: #d0e0f0; border-color: #7a9cbc; }
+    .tb-btn:active { background: #b0c8e0; }
+    .run-btn { color: #1a7a1a; }
+    .speed-label { font-size: 11px; margin-right: 4px; color: #444; }
+    .speed-slider { width: 80px; height: 14px; }
 
-table{
-width:100%;
-border-collapse:collapse;
-margin-top:20px;
-}
+    /* Main Content */
+    .main-content {
+      flex: 1; display: flex; overflow: hidden; background: #808080;
+    }
 
-table th,
-table td{
-border:1px solid #ddd;
-padding:10px;
-text-align:left;
-}
+    /* Project Bar */
+    .project-bar {
+      width: 220px; min-width: 160px; max-width: 360px;
+      background: var(--arena-project-bg);
+      border-right: 1px solid var(--arena-border-dark);
+      display: flex; flex-direction: column; user-select: none;
+    }
+    .project-bar-tabs {
+      display: flex; flex-wrap: wrap;
+      background: #d8e0e8; border-bottom: 1px solid var(--arena-border);
+    }
+    .pb-tab {
+      flex: 1; min-width: 80px; padding: 6px 4px; font-size: 10px;
+      border: none; background: transparent; cursor: pointer; color: #333;
+      border-bottom: 2px solid transparent;
+    }
+    .pb-tab:hover { background: #c8d4e0; }
+    .pb-tab.active {
+      background: white; border-bottom-color: var(--arena-blue); font-weight: 600;
+    }
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 4px; }
+    .panel.active { display: block; }
+    .panel-section { margin-bottom: 10px; }
+    .panel-header {
+      background: linear-gradient(180deg, #5a7aa8 0%, #3a5a88 100%);
+      color: white; font-size: 11px; font-weight: 600;
+      padding: 4px 8px; border-radius: 2px; margin-bottom: 4px;
+    }
+    .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .module-item {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 4px; background: white; border: 1px solid #b0c0d0;
+      border-radius: 3px; cursor: grab; font-size: 10px; transition: all 0.15s;
+    }
+    .module-item:hover {
+      background: #e8f0f8; border-color: var(--arena-blue-light);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .module-item:active { cursor: grabbing; }
+    .module-icon {
+      width: 32px; height: 24px; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; margin-bottom: 2px; border-radius: 2px;
+    }
+    .create-icon { background: #c8e6c9; color: #2e7d32; }
+    .dispose-icon { background: #ffcdd2; color: #c62828; }
+    .process-icon { background: #bbdefb; color: #1565c0; }
+    .decide-icon { background: #ffe0b2; color: #ef6c00; }
+    .batch-icon { background: #e1bee7; color: #7b1fa2; }
+    .separate-icon { background: #b2dfdb; color: #00695c; }
+    .assign-icon { background: #f0f4c3; color: #827717; }
+    .record-icon { background: #d7ccc8; color: #5d4037; }
 
-table th{
-background:#4B0082;
-color:white;
-}
+    .modules-list { display: flex; flex-direction: column; gap: 2px; }
+    .data-module, .report-item, .nav-item {
+      padding: 5px 8px; background: white; border: 1px solid #c0d0e0;
+      font-size: 11px; cursor: pointer; border-radius: 2px;
+    }
+    .data-module:hover, .report-item:hover, .nav-item:hover { background: #e0ecf8; }
 
-.score-high{
-color:green;
-font-weight:bold;
-}
+    .resize-handle {
+      width: 4px; background: #a0a8b0; cursor: col-resize; transition: background 0.15s;
+    }
+    .resize-handle:hover { background: var(--arena-blue-light); }
 
-.score-medium{
-color:orange;
-font-weight:bold;
-}
+    /* Model Window */
+    .model-window {
+      flex: 1; display: flex; flex-direction: column;
+      background: white; overflow: hidden;
+    }
+    .flowchart-view {
+      flex: 1; position: relative; background: #f8fafc;
+      overflow: hidden; min-height: 120px;
+    }
+    .canvas-container {
+      width: 100%; height: 100%; position: relative; overflow: auto;
+      background-image:
+        linear-gradient(var(--arena-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--arena-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .connections-layer {
+      position: absolute; top: 0; left: 0;
+      width: 4000px; height: 3000px; pointer-events: none; z-index: 1;
+    }
+    .modules-layer {
+      position: absolute; top: 0; left: 0;
+      width: 4000px; height: 3000px; z-index: 2;
+    }
+    .canvas-hint {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(26, 58, 110, 0.85); color: white;
+      padding: 6px 14px; border-radius: 4px; font-size: 12px;
+      pointer-events: none; z-index: 10; transition: opacity 0.4s;
+    }
+    .canvas-hint.hidden { opacity: 0; }
 
-.score-low{
-color:red;
-font-weight:bold;
-}
-</style>
+    /* Flowchart Module */
+    .fc-module {
+      position: absolute; min-width: 90px; background: white;
+      border: 2px solid #4a6a8a; border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      cursor: move; user-select: none; z-index: 5;
+    }
+    .fc-module:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .fc-module.selected {
+      border-color: #e6a800;
+      box-shadow: 0 0 0 2px #ffeb3b, 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .fc-module-header {
+      padding: 4px 8px; font-size: 11px; font-weight: 600;
+      text-align: center; border-bottom: 1px solid #d0d8e0; color: white;
+    }
+    .fc-module.create .fc-module-header { background: #43a047; }
+    .fc-module.dispose .fc-module-header { background: #e53935; }
+    .fc-module.process .fc-module-header { background: #1e88e5; }
+    .fc-module.decide .fc-module-header { background: #fb8c00; }
+    .fc-module.batch .fc-module-header { background: #8e24aa; }
+    .fc-module.separate .fc-module-header { background: #00897b; }
+    .fc-module.assign .fc-module-header { background: #9e9d24; }
+    .fc-module.record .fc-module-header { background: #6d4c41; }
+    .fc-module-body {
+      padding: 6px 8px; font-size: 10px; color: #333;
+      text-align: center; min-height: 24px;
+    }
 
+    .conn-point {
+      position: absolute; width: 10px; height: 10px;
+      background: #fff; border: 2px solid #4a6a8a;
+      border-radius: 50%; z-index: 10;
+    }
+    .conn-point.left { left: -6px; top: 50%; transform: translateY(-50%); }
+    .conn-point.right { right: -6px; top: 50%; transform: translateY(-50%); }
+    .conn-point.top { top: -6px; left: 50%; transform: translateX(-50%); }
+    .conn-point.bottom { bottom: -6px; left: 50%; transform: translateX(-50%); }
+    .conn-point:hover, .conn-point.active {
+      background: #ffeb3b; border-color: #e6a800;
+      transform: scale(1.3) translateY(-50%);
+    }
+    .conn-point.top:hover, .conn-point.top.active,
+    .conn-point.bottom:hover, .conn-point.bottom.active {
+      transform: scale(1.3) translateX(-50%);
+    }
+
+    .horizontal-splitter {
+      height: 5px; background: #a0a8b0; cursor: row-resize;
+      border-top: 1px solid #808890; border-bottom: 1px solid #808890;
+    }
+    .horizontal-splitter:hover { background: var(--arena-blue-light); }
+
+    /* Spreadsheet */
+    .spreadsheet-view {
+      height: 180px; min-height: 80px; background: white;
+      display: flex; flex-direction: column;
+      border-top: 1px solid var(--arena-border);
+    }
+    .spreadsheet-tabs {
+      display: flex; background: #e8eef5;
+      border-bottom: 1px solid var(--arena-border); overflow-x: auto;
+    }
+    .ss-tab {
+      padding: 5px 12px; font-size: 11px; border: none;
+      background: transparent; cursor: pointer; white-space: nowrap;
+      border-bottom: 2px solid transparent; color: #333;
+    }
+    .ss-tab:hover { background: #d0dce8; }
+    .ss-tab.active {
+      background: white; border-bottom-color: var(--arena-blue); font-weight: 600;
+    }
+    .spreadsheet-content { flex: 1; overflow: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .data-table th {
+      background: #d0dce8; border: 1px solid #a0b0c0;
+      padding: 4px 8px; text-align: left; font-weight: 600;
+      position: sticky; top: 0; white-space: nowrap;
+    }
+    .data-table td {
+      border: 1px solid #c0d0e0; padding: 3px 6px; min-width: 80px;
+    }
+    .data-table td:focus { outline: 2px solid var(--arena-blue-light); background: #f0f7ff; }
+    .data-table tr:hover td { background: #f4f8fc; }
+
+    /* Status Bar */
+    .status-bar {
+      height: 22px;
+      background: linear-gradient(180deg, #e8e4d8 0%, #d4d0c8 100%);
+      border-top: 1px solid #a0a0a0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 8px; font-size: 11px; color: #333;
+    }
+    .status-left, .status-center, .status-right {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .status-sep { color: #888; }
+
+    /* Context Menu */
+    .context-menu {
+      position: fixed; background: white; border: 1px solid #808080;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.3); z-index: 1000;
+      min-width: 140px; padding: 2px 0; font-size: 12px;
+    }
+    .context-menu.hidden { display: none; }
+    .ctx-item { padding: 5px 16px; cursor: pointer; }
+    .ctx-item:hover { background: #316ac5; color: white; }
+    .ctx-separator { height: 1px; background: #c0c0c0; margin: 3px 0; }
+
+    /* Dialog */
+    .dialog {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #f0f0f0; border: 2px solid #404040;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 2000;
+      min-width: 380px; max-width: 500px; border-radius: 3px;
+    }
+    .dialog.hidden { display: none; }
+    .dialog-header {
+      background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 100%);
+      color: white; padding: 6px 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600;
+    }
+    .dialog-close {
+      background: transparent; border: none; color: white;
+      font-size: 16px; cursor: pointer; width: 20px; height: 20px;
+    }
+    .dialog-body { padding: 12px 16px; font-size: 12px; }
+    .dialog-body .form-row {
+      display: flex; align-items: center; margin-bottom: 8px;
+    }
+    .dialog-body label { width: 140px; flex-shrink: 0; }
+    .dialog-body input, .dialog-body select {
+      flex: 1; padding: 3px 6px; border: 1px solid #a0a0a0; font-size: 12px;
+    }
+    .dialog-footer {
+      padding: 8px 12px; display: flex; justify-content: flex-end;
+      gap: 8px; border-top: 1px solid #c0c0c0;
+    }
+    .btn {
+      padding: 4px 16px; border: 1px solid #808080;
+      background: #e8e8e8; cursor: pointer; font-size: 12px; border-radius: 2px;
+    }
+    .btn:hover { background: #d0d0d0; }
+    .btn-primary { background: #316ac5; color: white; border-color: #204a90; }
+    .btn-primary:hover { background: #2558a8; }
+
+    .connection-line {
+      fill: none; stroke: #2a4a6a; stroke-width: 2;
+      marker-end: url(#arrowhead);
+    }
+    .connection-line.temp { stroke: #e6a800; stroke-dasharray: 6 3; }
+
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #e0e0e0; }
+    ::-webkit-scrollbar-thumb {
+      background: #a0a8b0; border: 2px solid #e0e0e0; border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: #808890; }
+  </style>
 </head>
 <body>
+  <div class="arena-window">
+    <!-- Title Bar -->
+    <div class="title-bar">
+      <div class="title-bar-left">
+        <span class="window-title">Arena - [Model 1]</span>
+      </div>
+      <div class="title-bar-controls">
+        <button class="win-btn minimize" title="Réduire">─</button>
+        <button class="win-btn maximize" title="Agrandir">□</button>
+        <button class="win-btn close" title="Fermer">×</button>
+      </div>
+    </div>
 
-<div class="container">
+    <!-- Menu Bar -->
+    <div class="menu-bar">
+      <div class="menu-item">Fichier</div>
+      <div class="menu-item">Édition</div>
+      <div class="menu-item">Affichage</div>
+      <div class="menu-item">Outils</div>
+      <div class="menu-item">Exécuter</div>
+      <div class="menu-item">Fenêtre</div>
+      <div class="menu-item">Aide</div>
+    </div>
 
-<h1>🤖 AI Job Assistant</h1>
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="tb-btn" title="Nouveau" id="btn-new"><i class="fas fa-file"></i></button>
+        <button class="tb-btn" title="Ouvrir" id="btn-open"><i class="fas fa-folder-open"></i></button>
+        <button class="tb-btn" title="Enregistrer" id="btn-save"><i class="fas fa-save"></i></button>
+      </div>
+      <div class="toolbar-separator"></div>
+      <div class="toolbar-group">
+        <button class="tb-btn" title="Couper"><i class="fas fa-cut"></i></button>
+        <button class="tb-btn" title="Copier"><i class="fas fa-copy"></i></button>
+        <button class="tb-btn" title="Coller"><i class="fas fa-paste"></i></button>
+      </div>
+      <div class="toolbar-separator"></div>
+      <div class="toolbar-group">
+        <button class="tb-btn" title="Annuler"><i class="fas fa-undo"></i></button>
+        <button class="tb-btn" title="Rétablir"><i class="fas fa-redo"></i></button>
+      </div>
+      <div class="toolbar-separator"></div>
+      <div class="toolbar-group">
+        <button class="tb-btn" title="Zoom +"><i class="fas fa-search-plus"></i></button>
+        <button class="tb-btn" title="Zoom -"><i class="fas fa-search-minus"></i></button>
+        <button class="tb-btn" title="Vue d'ensemble"><i class="fas fa-expand"></i></button>
+      </div>
+      <div class="toolbar-separator"></div>
+      <div class="toolbar-group run-controls">
+        <button class="tb-btn run-btn" title="Lancer" id="btn-go"><i class="fas fa-play"></i></button>
+        <button class="tb-btn" title="Pause" id="btn-pause"><i class="fas fa-pause"></i></button>
+        <button class="tb-btn" title="Arrêter" id="btn-stop"><i class="fas fa-stop"></i></button>
+        <button class="tb-btn" title="Pas à pas" id="btn-step"><i class="fas fa-step-forward"></i></button>
+      </div>
+      <div class="toolbar-separator"></div>
+      <div class="toolbar-group">
+        <label class="speed-label">Vitesse :</label>
+        <input type="range" id="sim-speed" min="1" max="100" value="30" class="speed-slider">
+      </div>
+    </div>
 
-<h2>1. Importer votre CV</h2>
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Project Bar -->
+      <div class="project-bar" id="project-bar">
+        <div class="project-bar-tabs">
+          <button class="pb-tab active" data-panel="basic">Basic Process</button>
+          <button class="pb-tab" data-panel="advanced">Advanced Process</button>
+          <button class="pb-tab" data-panel="reports">Reports</button>
+          <button class="pb-tab" data-panel="navigate">Navigate</button>
+        </div>
 
-<input type="file" id="cvFile" accept=".pdf">
+        <div class="panel active" id="panel-basic">
+          <div class="panel-section">
+            <div class="panel-header">Modules de flux</div>
+            <div class="modules-grid">
+              <div class="module-item" draggable="true" data-type="Create" data-shape="create">
+                <div class="module-icon create-icon">▶</div><span>Create</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Dispose" data-shape="dispose">
+                <div class="module-icon dispose-icon">■</div><span>Dispose</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Process" data-shape="process">
+                <div class="module-icon process-icon">▭</div><span>Process</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Decide" data-shape="decide">
+                <div class="module-icon decide-icon">◇</div><span>Decide</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Batch" data-shape="batch">
+                <div class="module-icon batch-icon">▣</div><span>Batch</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Separate" data-shape="separate">
+                <div class="module-icon separate-icon">▤</div><span>Separate</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Assign" data-shape="assign">
+                <div class="module-icon assign-icon">A</div><span>Assign</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Record" data-shape="record">
+                <div class="module-icon record-icon">R</div><span>Record</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel-section">
+            <div class="panel-header">Modules de données</div>
+            <div class="modules-list">
+              <div class="data-module">Entity</div>
+              <div class="data-module">Queue</div>
+              <div class="data-module">Resource</div>
+              <div class="data-module">Variable</div>
+              <div class="data-module">Schedule</div>
+              <div class="data-module">Set</div>
+            </div>
+          </div>
+        </div>
 
-<button onclick="readPDF()">
-Analyser CV
-</button>
+        <div class="panel" id="panel-advanced">
+          <div class="panel-section">
+            <div class="panel-header">Modules avancés</div>
+            <div class="modules-grid">
+              <div class="module-item" draggable="true" data-type="Delay" data-shape="process">
+                <div class="module-icon">⏱</div><span>Delay</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Seize" data-shape="process">
+                <div class="module-icon">🔒</div><span>Seize</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Release" data-shape="process">
+                <div class="module-icon">🔓</div><span>Release</span>
+              </div>
+              <div class="module-item" draggable="true" data-type="Match" data-shape="process">
+                <div class="module-icon">⇄</div><span>Match</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-<textarea id="cvText"></textarea>
+        <div class="panel" id="panel-reports">
+          <div class="panel-section">
+            <div class="panel-header">Rapports disponibles</div>
+            <div class="modules-list">
+              <div class="report-item">Category Overview</div>
+              <div class="report-item">Entity Statistics</div>
+              <div class="report-item">Process Statistics</div>
+              <div class="report-item">Queue Statistics</div>
+              <div class="report-item">Resource Statistics</div>
+              <div class="report-item">User Specified</div>
+            </div>
+          </div>
+        </div>
 
-<h2>2. Offres trouvées</h2>
+        <div class="panel" id="panel-navigate">
+          <div class="panel-section">
+            <div class="panel-header">Vues nommées</div>
+            <div class="modules-list">
+              <div class="nav-item">Vue principale</div>
+              <div class="nav-item">+ Ajouter une vue</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-<button onclick="searchJobs()">
-Rechercher des offres
-</button>
+      <div class="resize-handle" id="pb-resize"></div>
 
-<table>
+      <!-- Model Window -->
+      <div class="model-window">
+        <div class="flowchart-view" id="flowchart">
+          <div class="canvas-container" id="canvas-container">
+            <svg id="connections-svg" class="connections-layer"></svg>
+            <div id="modules-layer" class="modules-layer"></div>
+          </div>
+          <div class="canvas-hint" id="canvas-hint">
+            Glissez des modules depuis le Project Bar → Cliquez-glissez pour connecter
+          </div>
+        </div>
 
-<thead>
-<tr>
-<th>Entreprise</th>
-<th>Poste</th>
-<th>Score</th>
-<th>Action</th>
-</tr>
-</thead>
+        <div class="horizontal-splitter" id="hsplitter"></div>
 
-<tbody id="jobsTable"></tbody>
+        <div class="spreadsheet-view" id="spreadsheet">
+          <div class="spreadsheet-tabs">
+            <button class="ss-tab active" data-ss="create">Create</button>
+            <button class="ss-tab" data-ss="process">Process</button>
+            <button class="ss-tab" data-ss="dispose">Dispose</button>
+            <button class="ss-tab" data-ss="entity">Entity</button>
+            <button class="ss-tab" data-ss="resource">Resource</button>
+            <button class="ss-tab" data-ss="queue">Queue</button>
+          </div>
+          <div class="spreadsheet-content">
+            <table class="data-table" id="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Entity Type</th><th>Time Between Arrivals</th>
+                  <th>Units</th><th>Entities per Arrival</th><th>Max Arrivals</th><th>First Creation</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr>
+                  <td contenteditable="true">Create 1</td>
+                  <td contenteditable="true">Entity 1</td>
+                  <td contenteditable="true">EXPO(5)</td>
+                  <td>Minutes</td>
+                  <td contenteditable="true">1</td>
+                  <td contenteditable="true">Infinite</td>
+                  <td contenteditable="true">0.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
 
-</table>
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-left"><span id="status-text">Prêt</span></div>
+      <div class="status-center">
+        <span id="clock-display">Clock: 0.00</span>
+        <span class="status-sep">|</span>
+        <span id="rep-display">Replication: 1 of 1</span>
+      </div>
+      <div class="status-right"><span id="coords">X: 0.00  Y: 0.00</span></div>
+    </div>
+  </div>
 
-<h2>3. Lettre générée</h2>
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu hidden">
+    <div class="ctx-item" data-action="properties">Propriétés...</div>
+    <div class="ctx-item" data-action="delete">Supprimer</div>
+    <div class="ctx-separator"></div>
+    <div class="ctx-item" data-action="connect">Connecter</div>
+  </div>
 
-<textarea id="coverLetter"></textarea>
+  <!-- Properties Dialog -->
+  <div id="properties-dialog" class="dialog hidden">
+    <div class="dialog-header">
+      <span id="dialog-title">Propriétés du module</span>
+      <button class="dialog-close" id="dialog-close">×</button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-footer">
+      <button class="btn btn-primary" id="dialog-ok">OK</button>
+      <button class="btn" id="dialog-cancel">Annuler</button>
+    </div>
+  </div>
 
-</div>
+  <script>
+  /**
+   * Arena Simulation Software - Web UI Clone
+   * Version tout-en-un (HTML + CSS + JS)
+   */
+  (function () {
+    "use strict";
 
-<script>
+    const state = {
+      modules: [],
+      connections: [],
+      selectedModule: null,
+      nextId: 1,
+      isRunning: false,
+      clock: 0,
+      dragModule: null,
+      connectingFrom: null,
+      tempLine: null,
+      offsetX: 0,
+      offsetY: 0,
+    };
 
-let cvContent = "";
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
 
-async function readPDF(){
+    const modulesLayer = $("#modules-layer");
+    const connectionsSvg = $("#connections-svg");
+    const canvasHint = $("#canvas-hint");
+    const statusText = $("#status-text");
+    const clockDisplay = $("#clock-display");
+    const coordsDisplay = $("#coords");
+    const contextMenu = $("#context-menu");
+    const propertiesDialog = $("#properties-dialog");
 
-const file =
-document.getElementById('cvFile').files[0];
+    function init() {
+      setupProjectBarTabs();
+      setupDragAndDrop();
+      setupCanvasEvents();
+      setupToolbar();
+      setupSplitters();
+      setupSpreadsheetTabs();
+      setupDialog();
+      setupSVGMarkers();
+      setupKeyboard();
+      updateStatus("Prêt – Glissez des modules depuis le Project Bar");
+    }
 
-if(!file){
-alert("Choisissez un PDF");
-return;
-}
+    function setupProjectBarTabs() {
+      $$(".pb-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          $$(".pb-tab").forEach((t) => t.classList.remove("active"));
+          $$(".panel").forEach((p) => p.classList.remove("active"));
+          tab.classList.add("active");
+          const panel = $(`#panel-${tab.dataset.panel}`);
+          if (panel) panel.classList.add("active");
+        });
+      });
+    }
 
-const reader = new FileReader();
+    function setupDragAndDrop() {
+      $$(".module-item").forEach((item) => {
+        item.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("moduleType", item.dataset.type);
+          e.dataTransfer.setData("moduleShape", item.dataset.shape);
+          e.dataTransfer.effectAllowed = "copy";
+        });
+      });
 
-reader.onload = async function(){
+      const container = $("#canvas-container");
+      container.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      });
 
-const typedArray =
-new Uint8Array(this.result);
+      container.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const type = e.dataTransfer.getData("moduleType");
+        const shape = e.dataTransfer.getData("moduleShape");
+        if (!type) return;
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left + container.scrollLeft - 45;
+        const y = e.clientY - rect.top + container.scrollTop - 20;
+        createModule(type, shape, x, y);
+        hideHint();
+      });
+    }
 
-const pdf =
-await pdfjsLib.getDocument(
-typedArray
-).promise;
+    function createModule(type, shape, x, y) {
+      const id = state.nextId++;
+      const name = `${type} ${id}`;
+      const el = document.createElement("div");
+      el.className = `fc-module ${shape}`;
+      el.dataset.id = id;
+      el.style.left = `${Math.max(0, x)}px`;
+      el.style.top = `${Math.max(0, y)}px`;
+      el.innerHTML = `
+        <div class="fc-module-header">${name}</div>
+        <div class="fc-module-body">${getDefaultBody(type)}</div>
+        <div class="conn-point left" data-side="left"></div>
+        <div class="conn-point right" data-side="right"></div>
+        <div class="conn-point top" data-side="top"></div>
+        <div class="conn-point bottom" data-side="bottom"></div>
+      `;
+      modulesLayer.appendChild(el);
 
-let text = '';
+      const mod = { id, type, shape, name, x, y, el, data: getDefaultData(type) };
+      state.modules.push(mod);
 
-for(let i=1;i<=pdf.numPages;i++){
+      el.addEventListener("mousedown", (e) => onModuleMouseDown(e, mod));
+      el.addEventListener("dblclick", () => openProperties(mod));
+      el.addEventListener("contextmenu", (e) => showContextMenu(e, mod));
 
-const page =
-await pdf.getPage(i);
+      el.querySelectorAll(".conn-point").forEach((pt) => {
+        pt.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          startConnection(mod, pt.dataset.side, e);
+        });
+      });
 
-const content =
-await page.getTextContent();
+      selectModule(mod);
+      updateStatus(`Module ajouté : ${name}`);
+      return mod;
+    }
 
-text += content.items
-.map(item => item.str)
-.join(' ') + '\n';
-}
+    function getDefaultBody(type) {
+      const map = {
+        Create: "EXPO(5)", Process: "Seize-Delay-Release", Dispose: "",
+        Decide: "2-way by Chance", Batch: "By Number", Separate: "Duplicate",
+        Assign: "Variable", Record: "Count", Delay: "Delay",
+        Seize: "Seize", Release: "Release", Match: "Match"
+      };
+      return map[type] || "";
+    }
 
-cvContent = text;
+    function getDefaultData(type) {
+      if (type === "Create") {
+        return { entityType: "Entity 1", timeBetween: "EXPO(5)", units: "Minutes",
+                 entitiesPerArrival: 1, maxArrivals: "Infinite", firstCreation: 0 };
+      }
+      if (type === "Process") {
+        return { action: "Seize Delay Release", resource: "Resource 1",
+                 delayType: "Expression", delay: "TRIA(1,2,3)" };
+      }
+      return {};
+    }
 
-document.getElementById(
-'cvText'
-).value = text;
-};
+    function onModuleMouseDown(e, mod) {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      selectModule(mod);
+      state.dragModule = mod;
+      state.offsetX = e.clientX - mod.el.offsetLeft;
+      state.offsetY = e.clientY - mod.el.offsetTop;
 
-reader.readAsArrayBuffer(file);
-}
+      const onMove = (ev) => {
+        if (!state.dragModule) return;
+        let x = ev.clientX - state.offsetX;
+        let y = ev.clientY - state.offsetY;
+        x = Math.max(0, x); y = Math.max(0, y);
+        mod.el.style.left = `${x}px`;
+        mod.el.style.top = `${y}px`;
+        mod.x = x; mod.y = y;
+        redrawConnections();
+      };
+      const onUp = () => {
+        state.dragModule = null;
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+      };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    }
 
-function searchJobs(){
+    function selectModule(mod) {
+      state.modules.forEach((m) => m.el.classList.remove("selected"));
+      if (mod) {
+        mod.el.classList.add("selected");
+        state.selectedModule = mod;
+        updateSpreadsheetForModule(mod);
+      } else {
+        state.selectedModule = null;
+      }
+    }
 
-const jobs = [
+    function setupSVGMarkers() {
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      defs.innerHTML = `
+        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#2a4a6a" />
+        </marker>`;
+      connectionsSvg.appendChild(defs);
+    }
 
-{
-company:"SNCF",
-title:"Ingénieur Supply Chain"
-},
+    function startConnection(fromMod, side, e) {
+      state.connectingFrom = { mod: fromMod, side };
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.classList.add("connection-line", "temp");
+      connectionsSvg.appendChild(line);
+      state.tempLine = line;
 
-{
-company:"GEODIS",
-title:"Responsable Logistique"
-},
+      const onMove = (ev) => {
+        if (!state.tempLine) return;
+        const container = $("#canvas-container");
+        const rect = container.getBoundingClientRect();
+        const x2 = ev.clientX - rect.left + container.scrollLeft;
+        const y2 = ev.clientY - rect.top + container.scrollTop;
+        const p1 = getConnectionPoint(fromMod, side);
+        state.tempLine.setAttribute("d", makePath(p1.x, p1.y, x2, y2));
+      };
+      const onUp = (ev) => {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (target && target.classList.contains("conn-point")) {
+          const toEl = target.closest(".fc-module");
+          if (toEl) {
+            const toId = parseInt(toEl.dataset.id, 10);
+            const toMod = state.modules.find((m) => m.id === toId);
+            if (toMod && toMod.id !== fromMod.id) {
+              addConnection(fromMod, side, toMod, target.dataset.side);
+            }
+          }
+        }
+        if (state.tempLine) { state.tempLine.remove(); state.tempLine = null; }
+        state.connectingFrom = null;
+      };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    }
 
-{
-company:"RLE",
-title:"Coordinateur Flux"
-},
+    function addConnection(fromMod, fromSide, toMod, toSide) {
+      const exists = state.connections.some(c => c.fromId === fromMod.id && c.toId === toMod.id);
+      if (exists) return;
+      state.connections.push({ fromId: fromMod.id, fromSide, toId: toMod.id, toSide });
+      redrawConnections();
+      updateStatus(`Connexion : ${fromMod.name} → ${toMod.name}`);
+    }
 
-{
-company:"Amazon",
-title:"Process Engineer"
-},
+    function getConnectionPoint(mod, side) {
+      const el = mod.el;
+      const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+      switch (side) {
+        case "left": return { x: x, y: y + h / 2 };
+        case "right": return { x: x + w, y: y + h / 2 };
+        case "top": return { x: x + w / 2, y: y };
+        case "bottom": return { x: x + w / 2, y: y + h };
+        default: return { x: x + w, y: y + h / 2 };
+      }
+    }
 
-{
-company:"DHL",
-title:"Lean Manager"
-}
+    function makePath(x1, y1, x2, y2) {
+      const dx = Math.abs(x2 - x1) * 0.4;
+      return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    }
 
-];
+    function redrawConnections() {
+      connectionsSvg.querySelectorAll(".connection-line:not(.temp)").forEach(l => l.remove());
+      state.connections.forEach((conn) => {
+        const from = state.modules.find(m => m.id === conn.fromId);
+        const to = state.modules.find(m => m.id === conn.toId);
+        if (!from || !to) return;
+        const p1 = getConnectionPoint(from, conn.fromSide);
+        const p2 = getConnectionPoint(to, conn.toSide);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.classList.add("connection-line");
+        path.setAttribute("d", makePath(p1.x, p1.y, p2.x, p2.y));
+        connectionsSvg.appendChild(path);
+      });
+    }
 
-const table =
-document.getElementById(
-'jobsTable'
-);
+    function setupCanvasEvents() {
+      const container = $("#canvas-container");
+      container.addEventListener("click", (e) => {
+        if (e.target === container || e.target.classList.contains("modules-layer") || e.target.id === "connections-svg") {
+          selectModule(null);
+          hideContextMenu();
+        }
+      });
+      container.addEventListener("mousemove", (e) => {
+        const rect = container.getBoundingClientRect();
+        const x = ((e.clientX - rect.left + container.scrollLeft) / 20).toFixed(2);
+        const y = ((e.clientY - rect.top + container.scrollTop) / 20).toFixed(2);
+        coordsDisplay.textContent = `X: ${x}  Y: ${y}`;
+      });
+      container.addEventListener("contextmenu", (e) => {
+        if (e.target === container || e.target.classList.contains("modules-layer")) {
+          e.preventDefault();
+          hideContextMenu();
+        }
+      });
+    }
 
-table.innerHTML = '';
+    function showContextMenu(e, mod) {
+      e.preventDefault();
+      e.stopPropagation();
+      selectModule(mod);
+      contextMenu.style.left = `${e.clientX}px`;
+      contextMenu.style.top = `${e.clientY}px`;
+      contextMenu.classList.remove("hidden");
+      const onClick = (ev) => {
+        const item = ev.target.closest(".ctx-item");
+        if (item) {
+          if (item.dataset.action === "delete") deleteModule(mod);
+          if (item.dataset.action === "properties") openProperties(mod);
+        }
+        hideContextMenu();
+        document.removeEventListener("click", onClick);
+      };
+      setTimeout(() => document.addEventListener("click", onClick), 10);
+    }
 
-jobs.forEach(job => {
+    function hideContextMenu() { contextMenu.classList.add("hidden"); }
 
-const score =
-Math.floor(
-Math.random()*40
-)+60;
+    function deleteModule(mod) {
+      state.connections = state.connections.filter(c => c.fromId !== mod.id && c.toId !== mod.id);
+      mod.el.remove();
+      state.modules = state.modules.filter(m => m.id !== mod.id);
+      if (state.selectedModule === mod) state.selectedModule = null;
+      redrawConnections();
+      updateStatus(`Module supprimé : ${mod.name}`);
+    }
 
-let colorClass='score-high';
+    function setupDialog() {
+      $("#dialog-close").addEventListener("click", closeProperties);
+      $("#dialog-cancel").addEventListener("click", closeProperties);
+      $("#dialog-ok").addEventListener("click", () => { applyProperties(); closeProperties(); });
+    }
 
-if(score<80)
-colorClass='score-medium';
+    function openProperties(mod) {
+      $("#dialog-title").textContent = `Propriétés – ${mod.name}`;
+      const body = $("#dialog-body");
+      body.innerHTML = "";
+      if (mod.type === "Create") {
+        body.innerHTML = `
+          <div class="form-row"><label>Name</label><input id="prop-name" value="${mod.name}"></div>
+          <div class="form-row"><label>Entity Type</label><input id="prop-entity" value="${mod.data.entityType || "Entity 1"}"></div>
+          <div class="form-row"><label>Time Between</label><input id="prop-time" value="${mod.data.timeBetween || "EXPO(5)"}"></div>
+          <div class="form-row"><label>Units</label>
+            <select id="prop-units">
+              <option ${mod.data.units === "Minutes" ? "selected" : ""}>Minutes</option>
+              <option ${mod.data.units === "Hours" ? "selected" : ""}>Hours</option>
+              <option ${mod.data.units === "Seconds" ? "selected" : ""}>Seconds</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Entities per Arrival</label><input id="prop-epa" value="${mod.data.entitiesPerArrival || 1}"></div>
+        `;
+      } else if (mod.type === "Process") {
+        body.innerHTML = `
+          <div class="form-row"><label>Name</label><input id="prop-name" value="${mod.name}"></div>
+          <div class="form-row"><label>Action</label>
+            <select id="prop-action">
+              <option>Delay</option>
+              <option selected>Seize Delay Release</option>
+              <option>Seize Delay</option>
+              <option>Delay Release</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Resource</label><input id="prop-resource" value="${mod.data.resource || "Resource 1"}"></div>
+          <div class="form-row"><label>Delay</label><input id="prop-delay" value="${mod.data.delay || "TRIA(1,2,3)"}"></div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="form-row"><label>Name</label><input id="prop-name" value="${mod.name}"></div>
+          <p style="margin-top:10px;color:#666;">Propriétés de base pour ${mod.type}</p>
+        `;
+      }
+      propertiesDialog.classList.remove("hidden");
+      propertiesDialog.dataset.moduleId = mod.id;
+    }
 
-if(score<70)
-colorClass='score-low';
+    function applyProperties() {
+      const id = parseInt(propertiesDialog.dataset.moduleId, 10);
+      const mod = state.modules.find(m => m.id === id);
+      if (!mod) return;
+      const nameInput = $("#prop-name");
+      if (nameInput) {
+        mod.name = nameInput.value;
+        mod.el.querySelector(".fc-module-header").textContent = mod.name;
+      }
+      if (mod.type === "Create") {
+        mod.data.entityType = $("#prop-entity")?.value || mod.data.entityType;
+        mod.data.timeBetween = $("#prop-time")?.value || mod.data.timeBetween;
+        mod.data.units = $("#prop-units")?.value || mod.data.units;
+        mod.data.entitiesPerArrival = $("#prop-epa")?.value || mod.data.entitiesPerArrival;
+        mod.el.querySelector(".fc-module-body").textContent = mod.data.timeBetween;
+      }
+      if (mod.type === "Process") {
+        mod.data.resource = $("#prop-resource")?.value || mod.data.resource;
+        mod.data.delay = $("#prop-delay")?.value || mod.data.delay;
+        mod.el.querySelector(".fc-module-body").textContent = mod.data.delay;
+      }
+      updateSpreadsheetForModule(mod);
+      updateStatus(`Propriétés mises à jour : ${mod.name}`);
+    }
 
-table.innerHTML += `
-<tr>
-<td>${job.company}</td>
-<td>${job.title}</td>
-<td class="${colorClass}">
-${score}%
-</td>
-<td>
-<button onclick="
-generateLetter(
-'${job.company}',
-'${job.title}'
-)">
-Générer
-</button>
-</td>
-</tr>
-`;
+    function closeProperties() { propertiesDialog.classList.add("hidden"); }
 
-});
-}
+    function setupSpreadsheetTabs() {
+      $$(".ss-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          $$(".ss-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          renderSpreadsheet(tab.dataset.ss);
+        });
+      });
+    }
 
-function generateLetter(
-company,
-title
-){
+    function updateSpreadsheetForModule(mod) {
+      const typeMap = { Create: "create", Process: "process", Dispose: "dispose",
+                        Entity: "entity", Resource: "resource", Queue: "queue" };
+      const key = typeMap[mod.type] || "create";
+      $$(".ss-tab").forEach(t => t.classList.toggle("active", t.dataset.ss === key));
+      renderSpreadsheet(key);
+    }
 
-const letter =
+    function renderSpreadsheet(type) {
+      const thead = $("#data-table thead tr");
+      const tbody = $("#table-body");
+      tbody.innerHTML = "";
+      if (type === "create") {
+        thead.innerHTML = `<th>Name</th><th>Entity Type</th><th>Time Between Arrivals</th>
+          <th>Units</th><th>Entities per Arrival</th><th>Max Arrivals</th><th>First Creation</th>`;
+        state.modules.filter(m => m.type === "Create").forEach(m => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td contenteditable="true">${m.name}</td>
+            <td contenteditable="true">${m.data.entityType || ""}</td>
+            <td contenteditable="true">${m.data.timeBetween || ""}</td>
+            <td>${m.data.units || "Minutes"}</td>
+            <td contenteditable="true">${m.data.entitiesPerArrival || 1}</td>
+            <td contenteditable="true">${m.data.maxArrivals || "Infinite"}</td>
+            <td contenteditable="true">${m.data.firstCreation || 0}</td>`;
+          tbody.appendChild(tr);
+        });
+        if (!tbody.children.length)
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">Aucun module Create</td></tr>`;
+      } else if (type === "process") {
+        thead.innerHTML = `<th>Name</th><th>Action</th><th>Resource</th><th>Delay Type</th><th>Delay</th>`;
+        state.modules.filter(m => m.type === "Process").forEach(m => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td contenteditable="true">${m.name}</td>
+            <td>${m.data.action || "Seize Delay Release"}</td>
+            <td contenteditable="true">${m.data.resource || ""}</td>
+            <td>Expression</td>
+            <td contenteditable="true">${m.data.delay || ""}</td>`;
+          tbody.appendChild(tr);
+        });
+        if (!tbody.children.length)
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">Aucun module Process</td></tr>`;
+      } else {
+        thead.innerHTML = `<th>Name</th><th>Type</th><th>Info</th>`;
+        state.modules.filter(m => m.type.toLowerCase() === type || type === "entity").forEach(m => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td contenteditable="true">${m.name}</td><td>${m.type}</td><td>—</td>`;
+          tbody.appendChild(tr);
+        });
+        if (!tbody.children.length)
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#888;">Aucune donnée</td></tr>`;
+      }
+    }
 
-`Objet : Candidature au poste de ${title}
+    function setupToolbar() {
+      $("#btn-new").addEventListener("click", () => {
+        if (confirm("Créer un nouveau modèle ?")) clearModel();
+      });
+      $("#btn-go").addEventListener("click", startSimulation);
+      $("#btn-pause").addEventListener("click", pauseSimulation);
+      $("#btn-stop").addEventListener("click", stopSimulation);
+      $$(".menu-item").forEach(item => {
+        item.addEventListener("click", () => updateStatus(`Menu : ${item.textContent}`));
+      });
+    }
 
-Madame, Monsieur,
+    let simInterval = null;
+    function startSimulation() {
+      if (state.modules.length === 0) {
+        updateStatus("Aucun module – ajoutez au moins un Create et un Dispose");
+        return;
+      }
+      state.isRunning = true;
+      updateStatus("Simulation en cours…");
+      simInterval = setInterval(() => {
+        state.clock += 0.5;
+        clockDisplay.textContent = `Clock: ${state.clock.toFixed(2)}`;
+      }, 100 / (parseInt($("#sim-speed").value, 10) / 30 || 1));
+    }
+    function pauseSimulation() {
+      state.isRunning = false;
+      clearInterval(simInterval);
+      updateStatus("Simulation en pause");
+    }
+    function stopSimulation() {
+      state.isRunning = false;
+      clearInterval(simInterval);
+      state.clock = 0;
+      clockDisplay.textContent = "Clock: 0.00";
+      updateStatus("Simulation arrêtée");
+    }
+    function clearModel() {
+      state.modules.forEach(m => m.el.remove());
+      state.modules = [];
+      state.connections = [];
+      state.selectedModule = null;
+      state.nextId = 1;
+      redrawConnections();
+      renderSpreadsheet("create");
+      updateStatus("Nouveau modèle créé");
+      showHint();
+    }
 
-Actuellement professionnel dans le domaine de la logistique et de la gestion des flux, je souhaite intégrer ${company} au poste de ${title}.
+    function setupSplitters() {
+      const pbResize = $("#pb-resize");
+      const projectBar = $("#project-bar");
+      let resizingPB = false;
+      pbResize.addEventListener("mousedown", () => {
+        resizingPB = true;
+        document.body.style.cursor = "col-resize";
+      });
+      const hsplitter = $("#hsplitter");
+      const ssView = $("#spreadsheet");
+      let resizingH = false, startY, startH;
+      hsplitter.addEventListener("mousedown", (e) => {
+        resizingH = true;
+        startY = e.clientY;
+        startH = ssView.offsetHeight;
+        document.body.style.cursor = "row-resize";
+        e.preventDefault();
+      });
+      document.addEventListener("mousemove", (e) => {
+        if (resizingPB) {
+          const newW = e.clientX - projectBar.getBoundingClientRect().left;
+          if (newW > 140 && newW < 400) projectBar.style.width = `${newW}px`;
+        }
+        if (resizingH) {
+          const delta = startY - e.clientY;
+          const newH = Math.max(60, Math.min(400, startH + delta));
+          ssView.style.height = `${newH}px`;
+        }
+      });
+      document.addEventListener("mouseup", () => {
+        resizingPB = false;
+        resizingH = false;
+        document.body.style.cursor = "";
+      });
+    }
 
-Mes compétences en amélioration continue, gestion de stock, Kanban, Lean Manufacturing et Supply Chain me permettent de contribuer efficacement à la performance opérationnelle.
+    function setupKeyboard() {
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Delete" && state.selectedModule) deleteModule(state.selectedModule);
+        if (e.key === "Escape") {
+          selectModule(null);
+          closeProperties();
+          hideContextMenu();
+        }
+      });
+    }
 
-Rigoureux, autonome et orienté résultats, je suis particulièrement motivé à rejoindre votre équipe.
+    function updateStatus(msg) { statusText.textContent = msg; }
+    function hideHint() { canvasHint.classList.add("hidden"); }
+    function showHint() { canvasHint.classList.remove("hidden"); }
 
-Je reste à votre disposition pour un entretien.
-
-Cordialement`;
-
-document.getElementById(
-'coverLetter'
-).value = letter;
-}
-
-</script>
-
+    init();
+  })();
+  </script>
 </body>
 </html>
